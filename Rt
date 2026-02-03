@@ -1,0 +1,154 @@
+-- Project ? (Otazník) - B?T Executor
+local player = game.Players.LocalPlayer
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+
+-- Nastavení hesla
+local CORRECT_KEY = "urmom"
+
+-- ### SCREEN GUI ###
+local MainGui = Instance.new("ScreenGui")
+MainGui.Name = "ProjectOtaznik_Executor"
+MainGui.Parent = player:WaitForChild("PlayerGui")
+MainGui.ResetOnSpawn = false
+
+-- ### KEY SYSTEM FRAME ###
+local KeyFrame = Instance.new("Frame", MainGui)
+KeyFrame.Size = UDim2.new(0, 300, 0, 180)
+KeyFrame.Position = UDim2.new(0.5, 0, 0.5, 0)
+KeyFrame.AnchorPoint = Vector2.new(0.5, 0.5)
+KeyFrame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+KeyFrame.BorderSizePixel = 2
+KeyFrame.BorderColor3 = Color3.fromRGB(255, 255, 255)
+
+local KeyTitle = Instance.new("TextLabel", KeyFrame)
+KeyTitle.Size = UDim2.new(1, 0, 0.3, 0); KeyTitle.BackgroundTransparency = 1
+KeyTitle.Text = "YOU NEED A KEY"; KeyTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+KeyTitle.TextScaled = true; KeyTitle.Font = Enum.Font.SourceSansBold
+
+local KeyInput = Instance.new("TextBox", KeyFrame)
+KeyInput.Size = UDim2.new(0.8, 0, 0.25, 0); KeyInput.Position = UDim2.new(0.1, 0, 0.35, 0)
+KeyInput.BackgroundColor3 = Color3.fromRGB(0, 0, 0); KeyInput.TextColor3 = Color3.fromRGB(255, 255, 255)
+KeyInput.PlaceholderText = "Enter key..."; KeyInput.Text = ""; KeyInput.TextScaled = true
+KeyInput.Font = Enum.Font.SourceSans; KeyInput.BorderColor3 = Color3.fromRGB(255, 255, 255)
+
+local KeySubmit = Instance.new("TextButton", KeyFrame)
+KeySubmit.Size = UDim2.new(0.6, 0, 0.25, 0); KeySubmit.Position = UDim2.new(0.2, 0, 0.7, 0)
+KeySubmit.BackgroundColor3 = Color3.fromRGB(0, 0, 0); KeySubmit.TextColor3 = Color3.fromRGB(255, 255, 255)
+KeySubmit.Text = "CONFIRM"; KeySubmit.TextScaled = true; KeySubmit.Font = Enum.Font.SourceSansBold
+KeySubmit.BorderColor3 = Color3.fromRGB(255, 255, 255)
+
+-- ### MAIN EXECUTOR FRAME ###
+local MainFrame = Instance.new("Frame", MainGui)
+MainFrame.BackgroundColor3 = Color3.fromRGB(10, 10, 10); MainFrame.BorderSizePixel = 2
+MainFrame.BorderColor3 = Color3.fromRGB(255, 255, 255); MainFrame.Active = true
+MainFrame.AnchorPoint = Vector2.new(0.5, 0.5); MainFrame.Position = UDim2.new(0.5, 0, 0.5, 0)
+MainFrame.Size = UDim2.new(0, 550, 0, 380); MainFrame.Visible = false
+
+local WelcomeLayer = Instance.new("Frame", MainFrame)
+WelcomeLayer.Size = UDim2.new(1, 0, 1, 0); WelcomeLayer.BackgroundTransparency = 1; WelcomeLayer.Visible = false
+
+local ContentLayer = Instance.new("Frame", MainFrame)
+ContentLayer.Size = UDim2.new(1, 0, 1, 0); ContentLayer.BackgroundTransparency = 1; ContentLayer.Visible = false
+
+-- ### TAB SYSTEM ELEMENTS ###
+local TopBar = Instance.new("ScrollingFrame", ContentLayer)
+TopBar.Size = UDim2.new(1, -50, 0, 35); TopBar.Position = UDim2.new(0, 5, 0, 5)
+TopBar.BackgroundTransparency = 1; TopBar.CanvasSize = UDim2.new(2, 0, 0, 0); TopBar.ScrollBarThickness = 2
+local TabList = Instance.new("UIListLayout", TopBar)
+TabList.FillDirection = Enum.FillDirection.Horizontal; TabList.Padding = UDim.new(0, 5)
+
+local AddTabBtn = Instance.new("TextButton", ContentLayer)
+AddTabBtn.Size = UDim2.new(0, 35, 0, 30); AddTabBtn.Position = UDim2.new(1, -40, 0, 5)
+AddTabBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 30); AddTabBtn.Text = "+"; AddTabBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+AddTabBtn.TextScaled = true; AddTabBtn.Font = Enum.Font.SourceSansBold
+
+local EditorContainer = Instance.new("ScrollingFrame", ContentLayer)
+EditorContainer.Size = UDim2.new(0.96, 0, 0.65, 0); EditorContainer.Position = UDim2.new(0.02, 0, 0.15, 0)
+EditorContainer.BackgroundColor3 = Color3.fromRGB(5, 5, 5); EditorContainer.BorderColor3 = Color3.fromRGB(40, 40, 40)
+EditorContainer.ClipsDescendants = true; EditorContainer.CanvasSize = UDim2.new(0, 0, 5, 0); EditorContainer.ScrollBarThickness = 4
+
+local CodeInput = Instance.new("TextBox", EditorContainer)
+CodeInput.Size = UDim2.new(1, -10, 1, 0); CodeInput.Position = UDim2.new(0, 5, 0, 0)
+CodeInput.BackgroundTransparency = 1; CodeInput.TextColor3 = Color3.fromRGB(255, 255, 255); CodeInput.Text = ""
+CodeInput.PlaceholderText = "-- Vlož svůj kód (require / loadstring)..."; CodeInput.TextXAlignment = Enum.TextXAlignment.Left
+CodeInput.TextYAlignment = Enum.TextYAlignment.Top; CodeInput.MultiLine = true; CodeInput.ClearTextOnFocus = false
+CodeInput.Font = Enum.Font.Code; CodeInput.TextSize = 14
+
+-- ### CONTROL BUTTONS ###
+local ExecuteBtn = Instance.new("TextButton", ContentLayer)
+ExecuteBtn.Size = UDim2.new(0, 130, 0, 40); ExecuteBtn.Position = UDim2.new(0.02, 0, 0.85, 0)
+ExecuteBtn.BackgroundColor3 = Color3.fromRGB(20, 20, 20); ExecuteBtn.Text = "EXECUTE"
+ExecuteBtn.TextColor3 = Color3.fromRGB(0, 255, 127); ExecuteBtn.Font = Enum.Font.SourceSansBold; ExecuteBtn.TextScaled = true; ExecuteBtn.BorderColor3 = Color3.fromRGB(255, 255, 255)
+
+local ClearBtn = Instance.new("TextButton", ContentLayer)
+ClearBtn.Size = UDim2.new(0, 110, 0, 40); ClearBtn.Position = UDim2.new(0.28, 0, 0.85, 0)
+ClearBtn.BackgroundColor3 = Color3.fromRGB(20, 20, 20); ClearBtn.Text = "CLEAR"
+ClearBtn.TextColor3 = Color3.fromRGB(255, 60, 60); ClearBtn.Font = Enum.Font.SourceSansBold; ClearBtn.TextScaled = true; ClearBtn.BorderColor3 = Color3.fromRGB(255, 255, 255)
+
+-- ### TAB LOGIC ###
+local tabs = {}
+local activeTab = nil
+local tabCount = 0
+
+local function SwitchTab(id)
+	if activeTab then
+		tabs[activeTab].code = CodeInput.Text
+		tabs[activeTab].button.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+	end
+	activeTab = id
+	CodeInput.Text = tabs[id].code
+	tabs[id].button.BackgroundColor3 = Color3.fromRGB(70, 70, 70)
+end
+
+local function CreateNewTab()
+	tabCount = tabCount + 1
+	local id = tabCount
+	local btn = Instance.new("TextButton", TopBar)
+	btn.Size = UDim2.new(0, 110, 0, 30); btn.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+	btn.Text = "Lua Code " .. id; btn.TextColor3 = Color3.fromRGB(255, 255, 255); btn.Font = Enum.Font.SourceSansBold
+	tabs[id] = {button = btn, code = ""}
+	btn.MouseButton1Click:Connect(function() SwitchTab(id) end)
+	SwitchTab(id)
+end
+
+-- ### SYSTEM LOGIC ###
+local function ShowWelcome()
+	WelcomeLayer.Visible = true
+	local WelcomeLabel = Instance.new("TextLabel", WelcomeLayer)
+	WelcomeLabel.Size = UDim2.new(0.8, 0, 0.8, 0); WelcomeLabel.Position = UDim2.new(0.5, 0, 0.5, 0); WelcomeLabel.AnchorPoint = Vector2.new(0.5, 0.5)
+	WelcomeLabel.BackgroundTransparency = 1; WelcomeLabel.Text = "Welcome\n" .. player.Name .. "\nto\nB?T Executor"
+	WelcomeLabel.TextColor3 = Color3.fromRGB(255, 255, 255); WelcomeLabel.Font = Enum.Font.SourceSansBold; WelcomeLabel.TextScaled = true
+	task.wait(2.5)
+	TweenService:Create(WelcomeLabel, TweenInfo.new(0.8), {TextTransparency = 1}):Play()
+	task.wait(0.8); WelcomeLayer:Destroy(); ContentLayer.Visible = true; CreateNewTab()
+end
+
+KeySubmit.MouseButton1Click:Connect(function()
+	if KeyInput.Text == CORRECT_KEY then
+		KeyInput.Text = "Correct"; KeyInput.TextColor3 = Color3.fromRGB(0, 255, 0)
+		task.wait(0.5); KeyFrame:Destroy(); MainFrame.Visible = true; ShowWelcome()
+	else
+		KeyInput.Text = "Invalid"; KeyInput.TextColor3 = Color3.fromRGB(255, 0, 0)
+		task.wait(1); KeyInput.Text = ""; KeyInput.TextColor3 = Color3.fromRGB(255, 255, 255)
+	end
+end)
+
+ExecuteBtn.MouseButton1Click:Connect(function()
+	local code = CodeInput.Text
+	local func, err = loadstring(code)
+	if func then
+		local success, msg = pcall(func)
+		if not success then warn("Runtime error: " .. msg) end
+	else
+		warn("Syntax error: " .. err)
+	end
+end)
+
+ClearBtn.MouseButton1Click:Connect(function() CodeInput.Text = "" end)
+AddTabBtn.MouseButton1Click:Connect(CreateNewTab)
+
+-- Dragging
+local d, ds, sp; MainFrame.InputBegan:Connect(function(i) if i.UserInputType == Enum.UserInputType.MouseButton1 then d = true; ds = i.Position; sp = MainFrame.Position end end)
+UserInputService.InputChanged:Connect(function(i) if d and i.UserInputType == Enum.UserInputType.MouseMovement then local dl = i.Position - ds; MainFrame.Position = UDim2.new(sp.X.Scale, sp.X.Offset + dl.X, sp.Y.Scale, sp.Y.Offset + dl.Y) end end)
+MainFrame.InputEnded:Connect(function(i) if i.UserInputType == Enum.UserInputType.MouseButton1 then d = false end end)
